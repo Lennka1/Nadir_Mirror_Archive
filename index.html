@@ -1618,7 +1618,7 @@ const DATA = {
         "Суровый мужик, из каких чанов нижнего уровня достают таких ублюдков? Думаю, жить будет долго. А с квантовым бессмертием так вообще бесконечно!",
         "Силён физически, не обделён тактическим мышлением и способностью трезво мыслить во время боя, ровно как и не лишён навыков обращения с оружием. В общем, из него выйдет неплохой ударный кулак ячейки."
       ],
-      links: ["cell7-edward", "char-darius"]
+      links: ["char-darius"]
     },
     {
       id: "cell7-kai",
@@ -1631,18 +1631,6 @@ const DATA = {
         "Достаточно умён, расчётлив, и скорее всего манипулятор не хуже меня. Я бы назвал его левым полушарием, работай бы оно хоть у одного из группы."
       ],
       links: ["frac-broadwave", "char-darius"]
-    },
-    {
-      id: "cell7-edward",
-      tag: "ОПЕРАТИВНИК · ЯЧЕЙКА-7",
-      title: "Edward \"Prime-4\" North",
-      preview: "Боевик",
-      image: "assets/edward-north.png",
-      body: [
-        "Вот это интересный кадр, работал на одну очень интересную корпорацию в своё время, а потом пропал на 15 лет и достали его с конкретной такой амнезией. То есть военные преступления свои он забыл, а как держать пушку — нет.",
-        "Но так даже лучше, думаю на пару с Иссахаром у них выйдет отличный ударный кулак."
-      ],
-      links: ["cell7-issachar", "frac-primordial"]
     },
     {
       id: "cell7-theodor",
@@ -1809,7 +1797,7 @@ function loadVisited(){
 function saveVisited(set){
   try{ localStorage.setItem(VISITED_KEY, JSON.stringify([...set])); } catch(e){}
 }
-let visited = loadVisited();
+let visited = new Set([...loadVisited()].filter(id => allEntries[id] && !allEntries[id].locked));
 
 function readableTotal(){
   return Object.values(allEntries).filter(e => !e.locked && e.id !== "cell7- issahar").length;
