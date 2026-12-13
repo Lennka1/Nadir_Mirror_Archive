@@ -1285,7 +1285,8 @@ const DATA = {
       status: "defunct",
       title: "Primordial Solutions",
       preview: "Основательница всех корпораций. Более не существует.",
-      image: "assets/primordial-solutions.jpg",
+      image: "assets/primordial.png",
+      articleImage: "assets/primordial-solutions.jpg",
       body: [
         "Основательница всех Корпораций, появившаяся после Первой Мировой войны. Никто не знал, кто был её руководителем и откуда она вообще появилась. Предположительно, после Первой мировой войны неизвестная группа людей завладела технологией, позволяющей контролировать аномалии, и впоследствии растянула свои сети по всей планете, поставляя аномалии любым странам за очень большую плату."
       ],
@@ -2009,7 +2010,7 @@ function renderArticle(){
     html += `<div style="margin-top:16px;font-size:0.78rem;color:var(--red);letter-spacing:1px;border-left:2px solid var(--red);padding-left:10px;">СИСТЕМНОЕ ПРЕДУПРЕЖДЕНИЕ: Досье Директора Nadir Industries аппаратно изолировано от контура дешифровки. Любые попытки подбора ключа блокируются ядром терминала.</div>`;
   } else {
     if(e.image){
-      html += `<div class="img-frame"><div class="img-skeleton">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div><img class="article-image" src="${e.image}" alt="${e.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hide')"></div>`;
+      html += `<div class="img-frame"><div class="img-skeleton">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div><img class="article-image" src="${e.articleImage || e.image}" alt="${e.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hide')"></div>`;
     } else if(expectsImage(e)){
       html += `<div class="img-frame"><div class="img-skeleton img-skeleton-static">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div></div>`;
     }
