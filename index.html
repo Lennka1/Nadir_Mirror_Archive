@@ -301,6 +301,8 @@
     display:block; width:100%; height:100%; object-fit:cover; background:#000;
     opacity:0; transition: opacity 0.35s;
   }
+  .article .img-frame.full-art{aspect-ratio:auto}
+  .full-art .art-image{height:auto;max-height:70vh;object-fit:contain}
   .art-image.loaded{ opacity:1; }
   .faction-divider{
     grid-column:1 / -1; color:var(--bg); background:var(--amber); border:none;
@@ -1286,7 +1288,8 @@ const DATA = {
       title: "Primordial Solutions",
       preview: "Основательница всех корпораций. Более не существует.",
       image: "assets/primordial.png",
-      articleImage: "assets/primordial-solutions.jpg",
+      art: "assets/primordial-solutions.jpg",
+      fullArt: true,
       body: [
         "Основательница всех Корпораций, появившаяся после Первой Мировой войны. Никто не знал, кто был её руководителем и откуда она вообще появилась. Предположительно, после Первой мировой войны неизвестная группа людей завладела технологией, позволяющей контролировать аномалии, и впоследствии растянула свои сети по всей планете, поставляя аномалии любым странам за очень большую плату."
       ],
@@ -1324,6 +1327,8 @@ const DATA = {
       title: "Klein Logistics",
       preview: "Транспортная артерия мегаполиса.",
       image: "assets/klein.png",
+      art: "assets/klein-art.png",
+      fullArt: true,
       body: [
         "Транспортная артерия мегаполиса. Основатель компании выживал под артиллерийскими обстрелами, снабжая осаждённые города во время войны, по слухам он несколько раз бывал в Ленинграде. Теперь они предоставляют услуги бронированной логистики."
       ],
@@ -2010,12 +2015,12 @@ function renderArticle(){
     html += `<div style="margin-top:16px;font-size:0.78rem;color:var(--red);letter-spacing:1px;border-left:2px solid var(--red);padding-left:10px;">СИСТЕМНОЕ ПРЕДУПРЕЖДЕНИЕ: Досье Директора Nadir Industries аппаратно изолировано от контура дешифровки. Любые попытки подбора ключа блокируются ядром терминала.</div>`;
   } else {
     if(e.image){
-      html += `<div class="img-frame"><div class="img-skeleton">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div><img class="article-image" src="${e.articleImage || e.image}" alt="${e.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hide')"></div>`;
+      html += `<div class="img-frame"><div class="img-skeleton">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div><img class="article-image" src="${e.image}" alt="${e.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hide')"></div>`;
     } else if(expectsImage(e)){
       html += `<div class="img-frame"><div class="img-skeleton img-skeleton-static">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div></div>`;
     }
     if(e.art){
-      html += `<div class="img-frame art-frame"><div class="img-skeleton">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div><img class="art-image" src="${e.art}" alt="${e.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hide')"></div>`;
+      html += `<div class="img-frame art-frame${e.fullArt ? ' full-art' : ''}"><div class="img-skeleton">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div><img class="art-image" src="${e.art}" alt="${e.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hide')"></div>`;
     }
     if(e.motto) html += `<div class="motto">${e.motto}</div>`;
     html += `<div class="body-text">${e.body.map(()=>`<p></p>`).join('')}</div>`;
