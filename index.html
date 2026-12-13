@@ -301,8 +301,24 @@
     display:block; width:100%; height:100%; object-fit:cover; background:#000;
     opacity:0; transition: opacity 0.35s;
   }
-  .article .img-frame.full-art{aspect-ratio:auto}
-  .full-art .art-image{height:auto;max-height:70vh;object-fit:contain}
+  /* Green phosphor treatment for unprocessed dossier illustrations only. */
+  .article .img-frame.crt-art{
+    aspect-ratio:auto; width:fit-content; max-width:100%;
+    isolation:isolate; overflow:hidden; background:#000; padding:5px;
+  }
+  .crt-art .art-image{
+    width:auto; height:auto; max-width:min(100%,608px); max-height:70vh;
+    border-radius:3% / 5%; filter:grayscale(1) contrast(1.22) brightness(.93);
+  }
+  .crt-art::after{
+    content:""; position:absolute; inset:5px; pointer-events:none; z-index:2;
+    mix-blend-mode:multiply;
+    background:
+      repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.24) 2px 3px),
+      radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.32) 75%,rgba(0,0,0,.86)),
+      #38ed68;
+    box-shadow:inset 0 0 10px 3px #000;
+  }
   .art-image.loaded{ opacity:1; }
   .faction-divider{
     grid-column:1 / -1; color:var(--bg); background:var(--amber); border:none;
@@ -1289,7 +1305,7 @@ const DATA = {
       preview: "Основательница всех корпораций. Более не существует.",
       image: "assets/primordial.png",
       art: "assets/primordial-solutions.jpg",
-      fullArt: true,
+      crtArt: true,
       body: [
         "Основательница всех Корпораций, появившаяся после Первой Мировой войны. Никто не знал, кто был её руководителем и откуда она вообще появилась. Предположительно, после Первой мировой войны неизвестная группа людей завладела технологией, позволяющей контролировать аномалии, и впоследствии растянула свои сети по всей планете, поставляя аномалии любым странам за очень большую плату."
       ],
@@ -1328,7 +1344,7 @@ const DATA = {
       preview: "Транспортная артерия мегаполиса.",
       image: "assets/klein.png",
       art: "assets/klein-art.png",
-      fullArt: true,
+      crtArt: true,
       body: [
         "Транспортная артерия мегаполиса. Основатель компании выживал под артиллерийскими обстрелами, снабжая осаждённые города во время войны, по слухам он несколько раз бывал в Ленинграде. Теперь они предоставляют услуги бронированной логистики."
       ],
@@ -2020,7 +2036,7 @@ function renderArticle(){
       html += `<div class="img-frame"><div class="img-skeleton img-skeleton-static">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div></div>`;
     }
     if(e.art){
-      html += `<div class="img-frame art-frame${e.fullArt ? ' full-art' : ''}"><div class="img-skeleton">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div><img class="art-image" src="${e.art}" alt="${e.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hide')"></div>`;
+      html += `<div class="img-frame art-frame${e.crtArt ? ' crt-art' : ''}"><div class="img-skeleton">ЗАГРУЗКА ИЗОБРАЖЕНИЯ...</div><img class="art-image" src="${e.art}" alt="${e.title}" onload="this.classList.add('loaded');this.previousElementSibling.classList.add('hide')"></div>`;
     }
     if(e.motto) html += `<div class="motto">${e.motto}</div>`;
     html += `<div class="body-text">${e.body.map(()=>`<p></p>`).join('')}</div>`;
