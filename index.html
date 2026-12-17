@@ -3557,7 +3557,41 @@ document.addEventListener('keydown', (ev)=>{
   }
 });
 
+function startPrimordialRelay(){
+  if(document.getElementById('psRelay')) return;
+  const layer=document.createElement('div');
+  layer.id='psRelay';
+  layer.style.cssText='position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;overflow:hidden;background:#010502;color:#a6eabc;cursor:pointer';
+  layer.innerHTML='<div style="text-align:center;font:14px monospace;letter-spacing:.25em"><img alt="Primordial Solutions" src="assets/primordial.png" style="width:min(78vw,560px);max-height:58vh;object-fit:contain;display:block;filter:grayscale(1) sepia(1) hue-rotate(75deg);mix-blend-mode:screen"><div>СОДОМ &nbsp; / &nbsp; 1947</div></div><div style="position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0005 2px 4px)"></div><div style="position:absolute;top:50%;width:100%;height:2px;background:#a0ffc1;box-shadow:0 0 18px 4px #61e79b"></div>';
+  document.body.appendChild(layer);
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration=calm?2400:3000;
+  let timer;
+  function openReceiver(){ clearTimeout(timer); location.href='ps47.html'; }
+  function skip(e){
+    if(!e.repeat&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();e.stopPropagation();openReceiver()}
+  }
+  function cleanup(){
+    clearTimeout(timer);layer.remove();window.removeEventListener('keydown',skip,true);
+  }
+  window.addEventListener('pagehide',cleanup,{once:true});
+  window.addEventListener('keydown',skip,true);
+  layer.onclick=openReceiver;
+  timer=setTimeout(openReceiver,duration);
+  playClick();
+  if(calm){layer.lastChild.remove();layer.animate([{opacity:0},{opacity:1}],550);return}
+  layer.animate([{clipPath:'inset(0 0 50% 0)'},{clipPath:'inset(0)',offset:.15},{clipPath:'inset(0)',offset:.84},{clipPath:'inset(49.8% 0)',offset:.94},{clipPath:'inset(50% 50%)'}],{duration,fill:'forwards'});
+  layer.firstChild.animate([{opacity:0,transform:'scaleY(.02)'},{opacity:0,offset:.12},{opacity:1,transform:'scaleY(1.05) skewX(-5deg)',offset:.25},{transform:'none',opacity:1,offset:.32},{transform:'none',opacity:1,offset:.83},{opacity:0,transform:'scaleY(.02)',offset:.94},{opacity:0}],{duration,fill:'both'});
+  layer.lastChild.animate([{top:'50%'},{top:'100%',offset:.15},{top:'0%',offset:.16},{top:'100%',offset:.73},{top:'50%',offset:.93},{top:'50%'}],duration);
+  const black=document.createElement('div');
+  black.style.cssText='position:fixed;inset:0;background:black;z-index:2147483645';
+  document.body.appendChild(black);
+  black.animate([{opacity:0},{opacity:1}],{duration:480,fill:'both'});
+  window.addEventListener('pagehide',()=>black.remove(),{once:true});
+}
+
 function runCommand(raw){
+  if(document.getElementById("psRelay")) return;
   const trimmed = raw.trim();
   if(!trimmed) return;
   const spaceIdx = trimmed.indexOf(' ');
@@ -3583,7 +3617,7 @@ function runCommand(raw){
   } else if(cmd === 'standby' || cmd === 'sleep' || cmd === 'ожидание'){
     enterStandby();
   } else if(cmd === 'ps47' || cmd === 'ps-47'){
-    location.href = 'ps47.html';
+    startPrimordialRelay();
   } else if(cmd === 'radio' || cmd === 'радио'){
     playClick();
     const f = parseFloat(arg);
