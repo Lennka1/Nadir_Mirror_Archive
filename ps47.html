@@ -70,9 +70,46 @@ function frame(){
  for(let x=0;x<900;x++)p.lineTo(x,135+(data[x]-128)*1.25)
  p.stroke();if(!a.paused)raf=requestAnimationFrame(frame)
 }
+let staticLevel
+function gateStatic(){
+ if(!staticLevel)return
+ const level=a.paused||a.muted||a.seeking||a.ended?0:1
+ staticLevel.gain.setTargetAtTime(level,ctx.currentTime,.008)
+}
+function radio(){
+ ctx=new AudioContext()
+ node=ctx.createAnalyser();node.fftSize=1024
+ const filter=(type,hz,q=.7,db=0)=>{
+  const f=ctx.createBiquadFilter()
+  f.type=type;f.frequency.value=hz;f.Q.value=q;f.gain.value=db
+  return f
+ }
+ const drive=ctx.createWaveShaper()
+ drive.curve=Float32Array.from({length:4097},(_,i)=>.76*Math.tanh(1.65*(i/2048-1)))
+ drive.oversample='2x'
+ const bus=ctx.createGain()
+ bus.channelCount=1;bus.channelCountMode='explicit'
+ ctx.createMediaElementSource(a).connect(bus)
+ bus.connect(filter('highpass',255)).connect(filter('peaking',1550,1.1,2.4))
+  .connect(drive).connect(filter('lowpass',3350)).connect(filter('lowpass',3900)).connect(node)
+ const noise=ctx.createBufferSource(),rate=ctx.sampleRate
+ noise.buffer=ctx.createBuffer(1,rate*19,rate)
+ const samples=noise.buffer.getChannelData(0)
+ let crackle=0
+ for(let i=0;i<samples.length;i++){
+  if(Math.random()<2.4/rate)crackle=.04+Math.random()*.09
+  samples[i]=(Math.random()*2-1)*(.016+.003*Math.sin(i/rate*4)+crackle)
+  crackle*=.988
+ }
+ staticLevel=ctx.createGain();staticLevel.gain.value=0
+ noise.loop=true
+ noise.connect(filter('highpass',550)).connect(filter('lowpass',4900)).connect(staticLevel).connect(node)
+ node.connect(ctx.destination);noise.start()
+}
+for(const event of ['playing','pause','volumechange','ended','seeking','seeked'])a.addEventListener(event,gateStatic)
 $('play').onclick=()=>{
  if(!a.paused)return a.pause()
- if(!ctx&&window.AudioContext){ctx=new AudioContext();node=ctx.createAnalyser();node.fftSize=1024;ctx.createMediaElementSource(a).connect(node).connect(ctx.destination)}
+ if(!ctx&&window.AudioContext)radio()
  ctx?.resume();a.play().catch(()=>{$('captions').textContent='Не удалось запустить запись.'})
 }
 $('seek').oninput=e=>{a.currentTime=+e.target.value;frame()}
