@@ -3582,6 +3582,8 @@ function runCommand(raw){
     togglePhosphor(forceMode);
   } else if(cmd === 'standby' || cmd === 'sleep' || cmd === 'ожидание'){
     enterStandby();
+  } else if(cmd === 'ps47' || cmd === 'ps-47'){
+    location.href = 'ps47.html';
   } else if(cmd === 'radio' || cmd === 'радио'){
     playClick();
     const f = parseFloat(arg);
