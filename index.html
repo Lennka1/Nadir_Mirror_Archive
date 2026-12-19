@@ -3247,59 +3247,31 @@ function triggerIcptBreachGlitch(){
 const RADIO_STATIONS = [
   {
     freq: 66.6,
-    name: "ПИРАТСКИЙ КАНАЛ «ИСПРАВЛЕНИЕ»",
-    faction: "JUDGMENT'S EVE // НИЖНИЙ ЯРУС",
+    name: "ГЛАС БОЖИЙ",
+    faction: "JUDGMENT'S EVE // РЕЛИГИОЗНАЯ ПРОПОВЕДЬ",
     tone: 148,
-    lines: [
-      "«...Братья и сёстры! Слушайте гул под ногами — это бьётся сердце того, кого они замуровали в бетон!..»",
-      "«...Помним мы тот день, когда разверзлись небеса и затрубили трубы!..»",
-      "«...Когда колокола пробьют вновь, крылья накроют верхний ярус, и держатели контрактов обратятся в соляные столпы...»"
-    ]
+    audio: null
   },
   {
     freq: 73.6,
     name: "АВАРИЙНЫЙ МАЯК ПЕРИМЕТРА-47",
     faction: "НЕИЗВЕСТНЫЙ ИСТОЧНИК // ВНЕШНЯЯ СТЕНА",
     tone: 520,
-    lines: [
-      "[ЦИФРОВАЯ ПЕРЕДАЧА]: 04... 05... 03... ПОВТОР ЦИКЛА... АВТОМАТИЧЕСКИЙ МАЯК ОПОВЕЩЕНИЯ АКТИВЕН С 1947 ГОДА...",
-      "[ТЕЛЕМЕТРИЯ ПЕРИМЕТРА]: ВНЕШНИЙ МИР НЕ ОТВЕЧАЕТ. ДЕНЬ 6412. ПОПЫТКА ВЫЗОВА ВНЕШНИХ РЕЛЕЙНЫХ СТАНЦИЙ — ОТВЕТ ОТСУТСТВУЕТ...",
-      "[АВТОМАТИЧЕСКОЕ ПРЕДУПРЕЖДЕНИЕ]: ЗАФИКСИРОВАНО ИСКАЖЕНИЕ ВОСПРИЯТИЯ У КРАЯ ВНЕШНЕЙ СТЕНЫ. ВЫХОД ЗА ПЕРИМЕТР БЕЗ ПРОВОДНИКА ЗАПРЕЩЁН..."
-    ]
+    audio: null
   },
   {
     freq: 88.4,
     name: "BROADWAVE СВОБОДНЫЙ ЭФИР",
     faction: "BROADWAVE // НОВОСТНАЯ СВОДКА СОДОМА",
     tone: 310,
-    lines: [
-      "«...В эфире ночная сводка Broadwave. Сегодня в 6-м стволе шахт Ironvale снова произошёл обвал: списано 42 арендованных рабочих Jiuding...»",
-      "«...Источники в Lazarus Medica сообщают о резком росте заказов на хирургические стимуляторы и нейро-стабилизаторы со стороны закрытых секторов верхнего уровня...»",
-      "«...Сегодня зафиксирован рекорд по преступлениям на нижних уровнях...»"
-    ]
+    audio: null
   },
-  {
-    freq: 94.8,
-    name: "КОНТУР ТЕЛЕМЕТРИИ РЕАКТОРА R-0",
-    faction: "ACHERON GRID // СЛУЖЕБНЫЙ КАНАЛ",
-    tone: 92,
-    lines: [
-      "[ТЕЛЕМЕТРИЯ R-0]: ДАВЛЕНИЕ В ПЕРВИЧНОМ КОНТУРЕ — 108.4% НОРМЫ. ТЕМПЕРАТУРА НИЖНИХ ТУРБИН РАСТЁТ.",
-      "[ДИСПЕТЧЕР]: Сбросьте нагрузку с жилых кварталов нижнего яруса! Если глубинный контур перегреется, совет директоров снимет с нас шкуру!",
-      "[АВТОМАТИКА]: ЗАПРОС ОХЛАЖДАЮЩИХ РЕАГЕНТОВ У LAZARUS MEDICA... СТАТУС: ОЖИДАНИЕ БРОНЕКОНВОЯ KLEIN LOGISTICS."
-    ]
-  },
-
   {
     freq: 101.7,
-    name: "ЧАСТОТА ПЕРЕХВАТА «HITLERJAGD»",
-    faction: "NACHTWÄCHTER // ПАТРУЛЬНЫЙ КОНТУР",
+    name: "Reichssender Sodom",
+    faction: "NACHTWÄCHTER // ПРОПАГАНДИСТСКОЕ ВЕЩАНИЕ",
     tone: 240,
-    lines: [
-      "[ПАТРУЛЬ]: «44-Süd wurde gesäubert. Es wurden Flugblätter von „Sovereign“ sowie Spuren alter Armeeausrüstung der Roten Armee entdeckt.»",
-      "[ШТАБ NACHTWÄCHTER]: «Verstanden. Setzen Sie die Blockade des Perimeters fort. Sollten bewaffnete Gruppen ohne Konzern-Transponder entdeckt werden: Feuer eröffnen – mit Tötungsabsicht.»",
-      "[ПАТРУЛЬ]: «Verstanden. Gott segne Deutschland.»"
-    ]
+    audio: 'radio/101-7.mp3'
   }
 ];
 
@@ -3353,18 +3325,53 @@ function startRadioAudio(){
   }catch(err){}
 }
 
+const radioPlayers = new Map();
+let activeRadioPlayer = null;
+
+function tuneRadioTrack(station, clarity){
+  const src = station?.audio;
+  if(activeRadioPlayer && activeRadioPlayer !== radioPlayers.get(src)){
+    activeRadioPlayer.pause();
+    activeRadioPlayer = null;
+  }
+  if(!src) return;
+  if(!radioPlayers.has(src)){
+    const player = new Audio(src);
+    player.loop = true;
+    const ctx = getAudioCtx();
+    const high = ctx.createBiquadFilter();
+    high.type = 'highpass';
+    high.frequency.value = 320;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.value = 3200;
+    ctx.createMediaElementSource(player).connect(high).connect(low).connect(ctx.destination);
+    radioPlayers.set(src, player);
+  }
+  const player = radioPlayers.get(src);
+  player.volume = 0.55 * clarity;
+  if(activeRadioPlayer === player) return;
+  activeRadioPlayer = player;
+  player.play().catch(err=>{
+    if(err.name === 'AbortError') return;
+    if(activeRadioPlayer === player) activeRadioPlayer = null;
+    console.warn('Ошибка приёма радио', err);
+  });
+}
+
 function updateRadioAudio(){
   if(!radioState.audioNodes) return;
   try{
     const ctx = getAudioCtx(); if(!ctx) return;
     const { station, clarity, proximity, nearest } = findStationAtFreq(radioState.freq);
     const { ng, bp, osc, og } = radioState.audioNodes;
+    tuneRadioTrack(station, clarity);
     const noiseVol = 0.042 * (1 - clarity * 0.72);
     ng.gain.setTargetAtTime(Math.max(0.005, noiseVol), ctx.currentTime, 0.05);
     bp.frequency.setTargetAtTime(700 + (radioState.freq - 64) * 28, ctx.currentTime, 0.05);
     if(station){
       osc.frequency.setTargetAtTime(station.tone, ctx.currentTime, 0.05);
-      og.gain.setTargetAtTime(0.024 * clarity, ctx.currentTime, 0.05);
+      og.gain.setTargetAtTime(station.audio ? 0 : 0.024 * clarity, ctx.currentTime, 0.05);
     } else if(proximity > 0.15 && nearest){
       osc.frequency.setTargetAtTime(nearest.tone + (radioState.freq - nearest.freq) * 180, ctx.currentTime, 0.05);
       og.gain.setTargetAtTime(0.008 * proximity, ctx.currentTime, 0.05);
@@ -3375,6 +3382,7 @@ function updateRadioAudio(){
 }
 
 function stopRadioAudio(){
+  tuneRadioTrack(null, 0);
   if(!radioState.audioNodes) return;
   try{
     radioState.audioNodes.noise.stop();
@@ -3479,16 +3487,13 @@ function updateRadioDisplay(){
 
   if(station){
     const pct = Math.round(clarity * 100);
-    const garble = (str) => {
-      if(clarity > 0.78) return str;
-      return str.split('').map(ch => (ch !== ' ' && Math.random() > clarity + 0.15) ? '░' : ch).join('');
-    };
+
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px;">
-        <span style="color:var(--amber);font-weight:700;">📡 ПЕРЕХВАТ НЕСУЩЕЙ: ${station.name} // ${station.faction}</span>
+        <span style="color:var(--amber);font-weight:700;">📡 ПЕРЕХВАТ НЕСУЩЕЙ: ${station.name}</span>
         <span style="color:var(--green-bright);font-size:0.78rem;">ЧЁТКОСТЬ ПРИЁМА: ${pct}%</span>
       </div>
-      ${station.lines.map(l => `<p style="margin:0 0 8px 0;">${garble(l)}</p>`).join('')}
+      <div>ИСТОЧНИК — ${station.faction}</div>
       ${clarity <= 0.65 ? `<div style="color:var(--amber);font-size:0.76rem;margin-top:8px;">⚠ СИГНАЛ ИСКАЖЁН ПОМЕХАМИ. ПОДСТРОЙТЕ ЧАСТОТУ НА ±0.1–0.2 МГц ДЛЯ ЧИСТОГО ПРИЁМА.</div>` : ''}
     `;
   } else if(proximity > 0.12){
